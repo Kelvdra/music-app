@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Deck — musik, playlist, dan teman dengar</title>
+<meta name="description" content="Cari lagu, susun playlist publik atau private, dan lihat apa yang diputar teman-temanmu di Deck." />
+<!--OG-->
+<link rel="manifest" href="/manifest.json" />
+<meta name="theme-color" content="#0b0a12" />
+<link rel="icon" href="/icons/logo.svg" type="image/svg+xml" />
+<link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192" />
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Deck" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<a class="skip-link" href="#main">Lewati ke konten</a>
+
+<div class="app" id="app">
+  <!-- Sidebar (desktop) -->
+  <aside class="rail" id="rail" aria-label="Navigasi utama">
+    <a class="brand" href="/" data-link aria-label="Deck — beranda">
+      <span class="brand__mark" aria-hidden="true"><svg viewBox="0 0 100 100" fill="currentColor"><polygon points="37.5,29 78,17 78,29 37.5,41"/><rect x="37.5" y="29" width="4.5" height="43"/><rect x="73.5" y="17" width="4.5" height="47"/><ellipse cx="31" cy="75" rx="11" ry="8" transform="rotate(-20 31 75)"/><ellipse cx="67" cy="67" rx="11" ry="8" transform="rotate(-20 67 67)"/></svg></span>
+      <span class="brand__name">Deck</span>
+    </a>
+    <nav class="rail__nav">
+      <a class="navlink" href="/" data-link data-route="home"><span data-icon="home"></span>Beranda</a>
+      <a class="navlink" href="/search" data-link data-route="search"><span data-icon="search"></span>Cari</a>
+      <a class="navlink" href="/library" data-link data-route="library"><span data-icon="library"></span>Koleksi</a>
+    </nav>
+    <div class="rail__library" id="railLibrary"></div>
+    <button id="installBtn" class="btn btn--ghost rail__install" type="button" hidden><span data-icon="download"></span>Pasang aplikasi</button>
+  </aside>
+
+  <div class="main-col">
+    <header class="topbar" id="topbar">
+      <a class="brand brand--mobile" href="/" data-link aria-label="Deck — beranda">
+        <span class="brand__mark" aria-hidden="true"><svg viewBox="0 0 100 100" fill="currentColor"><polygon points="37.5,29 78,17 78,29 37.5,41"/><rect x="37.5" y="29" width="4.5" height="43"/><rect x="73.5" y="17" width="4.5" height="47"/><ellipse cx="31" cy="75" rx="11" ry="8" transform="rotate(-20 31 75)"/><ellipse cx="67" cy="67" rx="11" ry="8" transform="rotate(-20 67 67)"/></svg></span>
+        <span class="brand__name">Deck</span>
+      </a>
+      <button class="icon-btn topbar__back" id="backBtn" type="button" aria-label="Kembali"><span data-icon="arrowLeft"></span></button>
+      <div class="topbar__spacer"></div>
+      <div class="topbar__account" id="topbarAccount"></div>
+    </header>
+    <main class="stage" id="main" tabindex="-1"></main>
+  </div>
+
+  <!-- Lirik -->
+  <aside class="lyrics" id="lyricsPanel" hidden aria-label="Lirik">
+    <div class="lyrics__head">
+      <span>Lirik</span>
+      <button id="closeLyrics" class="icon-btn" type="button" aria-label="Tutup lirik"><span data-icon="close"></span></button>
+    </div>
+    <div class="lyrics__body" id="lyricsBody"><p class="lyrics__empty">Putar lagu untuk melihat lirik.</p></div>
+  </aside>
+</div>
+
+<!-- Navigasi bawah (mobile) -->
+<nav class="bottom-nav" id="bottomNav" aria-label="Navigasi utama">
+  <a class="bottom-nav__item" href="/" data-link data-route="home"><span data-icon="home"></span><span>Beranda</span></a>
+  <a class="bottom-nav__item" href="/search" data-link data-route="search"><span data-icon="search"></span><span>Cari</span></a>
+  <a class="bottom-nav__item" href="/library" data-link data-route="library"><span data-icon="library"></span><span>Koleksi</span></a>
+  <a class="bottom-nav__item" href="/login" data-link data-route="me" id="navMe"><span data-icon="user"></span><span>Akun</span></a>
+</nav>
+
+<!-- Pemutar -->
+<footer class="transport" id="transport" hidden>
+  <div class="transport__progress" id="miniProgress" aria-hidden="true"><span></span></div>
+  <div class="transport__left">
+  <button class="transport__meta" id="openNowPlaying" type="button" aria-label="Buka layar sedang diputar">
+    <span class="platter"><img id="npArt" alt="" /></span>
+    <span class="transport__text">
+      <span class="transport__title" id="npTitle">—</span>
+      <span class="transport__artist" id="npArtist">—</span>
+    </span>
+  </button>
+  <button class="icon-btn transport__add" id="addToPlaylistBtn" type="button" aria-label="Tambah ke playlist"><span data-icon="plus"></span></button>
+  </div>
+
+  <div class="transport__center">
+    <div class="transport__controls">
+      <button id="shuffleBtn" class="ctrl ctrl--sm" type="button" aria-label="Acak" aria-pressed="false"><span data-icon="shuffle"></span></button>
+      <button id="prevBtn" class="ctrl" type="button" aria-label="Sebelumnya"><span data-icon="prev"></span></button>
+      <button id="playBtn" class="ctrl ctrl--main" type="button" aria-label="Putar"><span data-icon="play"></span></button>
+      <button id="nextBtn" class="ctrl" type="button" aria-label="Berikutnya"><span data-icon="next"></span></button>
+      <button id="repeatBtn" class="ctrl ctrl--sm" type="button" aria-label="Ulangi"><span data-icon="repeat"></span></button>
+    </div>
+    <div class="transport__seek">
+      <span class="time" id="curTime">0:00</span>
+      <input type="range" id="seek" min="0" max="100" value="0" step="0.1" aria-label="Posisi lagu" />
+      <span class="time" id="durTime">0:00</span>
+    </div>
+  </div>
+
+  <div class="transport__right">
+    <button class="icon-btn" id="lyricsBtn" type="button" aria-label="Lirik"><span data-icon="lyrics"></span></button>
+    <button class="icon-btn" id="queueBtn" type="button" aria-label="Antrean"><span data-icon="queue"></span></button>
+    <span class="volume"><span data-icon="volume"></span><input type="range" id="volume" min="0" max="100" value="80" aria-label="Volume" /></span>
+  </div>
+  <button class="ctrl ctrl--main transport__mini-play" id="miniPlay" type="button" aria-label="Putar"><span data-icon="play"></span></button>
+</footer>
+
+<!-- Sedang diputar (layar penuh) -->
+<section class="np" id="np" aria-label="Sedang diputar" aria-hidden="true">
+  <div class="np__bg" id="npBg"></div>
+  <div class="np__top">
+    <button class="icon-btn" id="npClose" type="button" aria-label="Tutup"><span data-icon="chevronDown"></span></button>
+    <span>Sedang diputar</span>
+    <button class="icon-btn" id="npAdd" type="button" aria-label="Tambah ke playlist"><span data-icon="plus"></span></button>
+  </div>
+  <div class="np__stage"><img class="np__art" id="npbArt" alt="" /><ol class="np__queue" id="npQueue"></ol></div>
+  <div class="np__info">
+    <div class="np__title" id="npbTitle">—</div>
+    <div class="np__artist" id="npbArtist">—</div>
+    <div class="np__seek"><span class="time" id="npbCur">0:00</span><input type="range" id="npbSeek" min="0" max="100" value="0" step="0.1" aria-label="Posisi lagu" /><span class="time" id="npbDur">0:00</span></div>
+    <div class="np__ctrls">
+      <button class="ctrl ctrl--sm" id="npbShuffle" type="button" aria-label="Acak"><span data-icon="shuffle"></span></button>
+      <button class="ctrl" id="npbPrev" type="button" aria-label="Sebelumnya"><span data-icon="prev"></span></button>
+      <button class="ctrl ctrl--main ctrl--xl" id="npbPlay" type="button" aria-label="Putar"><span data-icon="play"></span></button>
+      <button class="ctrl" id="npbNext" type="button" aria-label="Berikutnya"><span data-icon="next"></span></button>
+      <button class="ctrl ctrl--sm" id="npbRepeat" type="button" aria-label="Ulangi"><span data-icon="repeat"></span></button>
+    </div>
+    <div class="np__bottom">
+      <button id="npbLyrics" type="button"><span data-icon="lyrics"></span>Lirik</button>
+      <button id="npbQueue" type="button"><span data-icon="queue"></span>Antrean</button>
+    </div>
+  </div>
+</section>
+
+<div id="modalRoot"></div>
+<div id="toastRoot" aria-live="polite" aria-atomic="true"></div>
+<audio id="audio" preload="none"></audio>
+
+<noscript><p style="padding:24px;color:#fff">Deck membutuhkan JavaScript untuk berjalan.</p></noscript>
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>

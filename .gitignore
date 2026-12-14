@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+venv-py39/
+.env
+
+# Crash dump - ini biang masalahnya
+core
+core.*
+backend/core.*
+
+# Data & cache
+backend/data/
+*.log

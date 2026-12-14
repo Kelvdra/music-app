@@ -1,0 +1,25 @@
+services:
+  deck:
+    build: .
+    container_name: deck-music
+    ports:
+      - "3000:3000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?isi SECRET_KEY di file .env}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+      GUEST_PLAYBACK: ${GUEST_PLAYBACK:-0}
+      ANDROID_APP_ID: ${ANDROID_APP_ID:-id.my.kelvdra.deck}
+      ANDROID_SHA256_FINGERPRINTS: ${ANDROID_SHA256_FINGERPRINTS:-}
+      ANDROID_APK_URL: ${ANDROID_APK_URL:-}
+    volumes:
+      # Database (akun, playlist) dan playlists.json lama bertahan walau container di-rebuild.
+      - ./backend/data:/app/backend/data
+      # Opsional: cookies.txt untuk yt-dlp (buat file-nya dulu, kalau tidak Docker membuatnya jadi folder).
+      # - ./backend/cookies.txt:/app/backend/cookies.txt:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:3000/api/health',timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped

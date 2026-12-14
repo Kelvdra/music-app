@@ -1,0 +1,16 @@
+backend/venv/
+backend/__pycache__/
+backend/data/playlists.json
+backend/cookies.txt
+.git/
+.gitignore
+*.pyc
+.env
+backend/data/
+backend/tests/
+android/
+.github/
+branding/
+signing/
+*.keystore
+*.jks
